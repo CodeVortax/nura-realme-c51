@@ -47,7 +47,7 @@ jobs:
           git clone --depth 1 https://android.googlesource.com/platform/external/avb "$RUNNER_TEMP/avb"
           echo "MKBOOTIMG=$RUNNER_TEMP/mkbootimg/mkbootimg.py" >> "$GITHUB_ENV"
           echo "AVBTOOL=$RUNNER_TEMP/avb/avbtool.py" >> "$GITHUB_ENV"
-          "$AVBTOOL" version 2>/dev/null || python3 "$RUNNER_TEMP/avb/avbtool.py" version 2>/dev/null || true
+          python3 "$RUNNER_TEMP/avb/avbtool.py" version || true
 
       - name: Clone private dumps
         env:
@@ -57,7 +57,8 @@ jobs:
             echo "::error::PRIVATE_DUMPS_TOKEN is not set in this repository"
             exit 1
           fi
-          git clone --depth 1 "https://x-access-token:${PRIVATE_DUMPS_TOKEN}@github.com/${DUMPS_REPO}.git" dumps
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$PRIVATE_DUMPS_TOKEN" | base64 -w0)"
+          git -c http.extraheader="$AUTH" clone --depth 1 "https://github.com/${DUMPS_REPO}.git" dumps
           du -sh dumps
           ls dumps/images dumps/modules
 
@@ -74,7 +75,7 @@ jobs:
         timeout-minutes: 75
         run: |
           set -x
-          pip3 install --user pmbootstrap
+          pip3 install --user --break-system-packages pmbootstrap
           export PATH="$HOME/.local/bin:$PATH"
           case "$TARGET" in
             phosh) UI=phosh ;;
@@ -88,7 +89,7 @@ jobs:
           yes '' | $PMB init --device realme-rmx3830 --ui "$UI" --hostname nura \
             --user user --timezone UTC --locale en_US.UTF-8 --language en --keymap us --no-ssh
           $PMB build device-realme-rmx3830
-          $PMB install --no-sshd --no-sparse
+          $PMB install --no-sshd
           find .pmbootstrap -name '*.img' -size +8M -exec cp {} out/ \;
         # Best effort: a failing pmbootstrap must not lose the init_boot package.
 
