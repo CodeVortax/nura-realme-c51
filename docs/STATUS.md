@@ -25,6 +25,11 @@ unknown right now.
 - Root (`su`, Magisk) is available on the running system
 - Private dumps assembled and pushed to `CodeVortax/rmx3830-dumps`
   (images, vendor modules, `/vendor_dlkm`, `/odm/firmware`)
+- Automated test build works: workflow run
+  [50517796726](https://github.com/CodeVortax/nura-realme-c51/actions/runs/50517796726)
+  built `init_boot.img` and published pre-release
+  `nura-rmx3830-5.15-test-3`. The CI image SHA-256 matches a local build
+  (`2e7f77d1…`), so the initramfs packaging is reproducible.
 
 ## Built but untested
 - Test `init_boot` (busybox + `tools/initramfs/init`, USB NCM + ACM + telnet)

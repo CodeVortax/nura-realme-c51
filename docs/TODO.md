@@ -61,7 +61,8 @@ mainline **Linux 7.1** from `CodeVortax/kernel-port`.
 - [x] Inject `PRIVATE_DUMPS_TOKEN` / `PRIVATE_DUMPS_REPO` into this repo.
 - [x] Add `.github/workflows/build-nura-test.yml` (target selector, pre-release
   packaging with `TESTER_README.txt`).
-- [ ] Trigger the first test build and record the run URL in `STATUS.md`.
+- [x] Trigger the first test build and record the run URL in `STATUS.md`
+  (run 50517796726, pre-release `nura-rmx3830-5.15-test-3`).
 - [x] Minimal initramfs (`tools/initramfs/init`) with module load, USB NCM,
   telnet and watchdog ping.
 - [x] Slot helper with `status` / `try` / `restore` and BCAB CRC check.
