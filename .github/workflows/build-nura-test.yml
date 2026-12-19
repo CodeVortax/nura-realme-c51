@@ -41,8 +41,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            python3 python3-pip cpio gzip unzip zip curl git ca-certificates \
-            qemu-user-static binfmt-support android-sdk-libsparse-utils
+            python3 python3-pip cpio gzip unzip zip curl git ca-certificates
+          # Optional helpers: package names differ between Ubuntu releases.
+          sudo apt-get install -y --no-install-recommends qemu-user-binfmt || true
+          sudo apt-get install -y --no-install-recommends binfmt-support || true
+          sudo apt-get install -y --no-install-recommends android-sdk-libsparse-utils || true
           git clone --depth 1 https://android.googlesource.com/platform/system/tools/mkbootimg "$RUNNER_TEMP/mkbootimg"
           git clone --depth 1 https://android.googlesource.com/platform/external/avb "$RUNNER_TEMP/avb"
           echo "MKBOOTIMG=$RUNNER_TEMP/mkbootimg/mkbootimg.py" >> "$GITHUB_ENV"
