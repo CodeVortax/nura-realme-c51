@@ -8,9 +8,18 @@ Writes `dumps/` with boot images and module lists. Nothing is flashed.
 
 ## 2. Build test images
 ```
-sh tools/build-init-boot.sh dumps/init_boot_b.img dumps/vbmeta_a.img
+# default: no vbmeta patching
+sh tools/build-init-boot.sh dumps/init_boot_b.img
+
+# only if the unlocked bootloader still refuses the image (test the default first)
+PATCH_VBMETA=1 sh tools/build-init-boot.sh dumps/init_boot_b.img dumps/vbmeta_a.img
 ```
-Output: `work/init_boot_nura.img`, `work/vbmeta_a_patched.img`.
+Output: `work/init_boot_nura.img` (and, only with `PATCH_VBMETA=1`,
+`work/vbmeta_a_patched.img`).
+
+> The bootloader is already unlocked (`verifiedbootstate=orange`) and the
+> current `init_boot` fails verify yet boots, so try the image **without** a
+> vbmeta patch first. Verification stays enabled unless you explicitly opt in.
 
 ## 3. Flash (slot A only, Android stays on B)
 Needs a root shell or fastboot:

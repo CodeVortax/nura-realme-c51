@@ -1,5 +1,9 @@
 # Status
 
+See [TODO.md](TODO.md) for the checklist and [TIMELINE.md](TIMELINE.md) for
+the phased plan and gates. This page records only what is confirmed or
+unknown right now.
+
 ## Confirmed (read from a real device)
 - Kernel version, board name, A/B + dynamic partitions, eMMC controller path
 - Boot image header versions, load addresses, sizes
@@ -9,7 +13,8 @@
 
 ## Built but untested
 - Test `init_boot` (busybox + `tools/initramfs/init`)
-- `vbmeta` copy with verification disabled (flags = 3)
+- `vbmeta` copy with verification disabled (flags = 3) — **opt-in only**
+  (`PATCH_VBMETA=1`); the default build leaves vbmeta untouched
 
 ## Unknown / open
 - Whether the bootloader merges the `init_boot` ramdisk with the `vendor_boot` ramdisk the way stock Android does
