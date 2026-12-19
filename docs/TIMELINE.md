@@ -6,6 +6,19 @@ Slip a date rather than skip a gate.
 
 Last updated **2026-12-19**. Status: `DONE`, `WIP`, `TODO`, `BLOCKED`.
 
+## Two kernel phases
+
+- **Phase 1 (current):** stock **5.15 GKI** kernel + vendor `.ko` modules and
+  firmware from the private dumps repo `CodeVortax/rmx3830-dumps`. Every phase
+  through P3 runs here.
+- **Phase 2 (future):** mainline **Linux 7.1** from
+  [`CodeVortax/kernel-port`](https://github.com/CodeVortax/kernel-port),
+  in-tree drivers, no vendor modules. Entered at P4 once the mainline kernel
+  boots.
+
+The build inputs stay switchable so Phase 2 is a swap, not a rewrite. See the
+README section "Kernel strategy".
+
 ## At a glance
 
 | Phase | Window (target) | Goal | Status |
@@ -46,6 +59,8 @@ Delivered:
   `tools/nura-slot.sh`, `tools/initramfs/init`.
 - `pmaports` skeletons for `device-realme-rmx3830` and
   `linux-realme-rmx3830`.
+- Private dumps repo `CodeVortax/rmx3830-dumps` and the automated test-release
+  workflow `.github/workflows/build-nura-test.yml`.
 
 Exit gate: a fresh dump can be produced and the facts are traceable. **Met.**
 
@@ -86,8 +101,10 @@ init, record the exact window and treat watchdog handling as a P2 blocker.
 Work:
 
 - Fill every `TODO` in `deviceinfo`; decide the `init_boot` flash hook.
-- Build `device-realme-rmx3830` with `pmbootstrap` on x86_64.
-- Keep the kernel package empty of proprietary blobs until D1 is decided.
+- Build `device-realme-rmx3830` with `pmbootstrap` on x86_64 against the
+  Phase 1 (stock 5.15) inputs.
+- Keep the kernel package empty of proprietary blobs; it stays a skeleton for
+  Phase 2 (mainline 7.1).
 - Cross-check header-v4 offsets with `kernel-port`'s packer.
 
 Exit gate: `pmbootstrap build device-realme-rmx3830` succeeds and the
@@ -97,11 +114,12 @@ resulting package installs the same `init_boot` image that P2 validated.
 
 Work:
 
-- Decide D1 in `TODO.md` and write the rationale down.
-- If (c): boot the `kernel-port` `Image` + fixed `ums9230-hulk.dtb` with the
-  Nura initramfs, no vendor `.ko`s, and capture the first
-  `Linux version 7.` line and pstore.
-- If (a)/(b): freeze the vendor module set and document the 5.15 lock-in.
+- D1 is recorded: Phase 1 = stock 5.15, Phase 2 = mainline 7.1. Re-confirm it
+  here with the evidence from P2/P3.
+- Boot the `kernel-port` `Image` + fixed `ums9230-hulk.dtb` with the Nura
+  initramfs, no vendor `.ko`s, and capture the first `Linux version 7.` line
+  and pstore.
+- Freeze the vendor module set and document the 5.15 lock-in for Phase 1.
 
 Exit gate: a decision with evidence, plus either a 7.1 kernel log or a
 documented reason the 5.15 route continues.

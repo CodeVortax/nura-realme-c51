@@ -18,20 +18,23 @@ The mainline 7.1 effort lives in
 repo is the **Nura userspace / packaging** side. See
 [`TIMELINE.md`](TIMELINE.md) for dates and gates.
 
+**Phase 1 (current):** stock **5.15 GKI** kernel + vendor `.ko` modules from
+the private dumps repo `CodeVortax/rmx3830-dumps`. **Phase 2 (future):**
+mainline **Linux 7.1** from `CodeVortax/kernel-port`.
+
 ---
 
 ## 0. Decisions that gate everything
 
-- [ ] **D1 — kernel route.** Pick one:
-  - (a) wrap the stock 5.15 kernel `Image` from the user's own dump
-    (`linux-realme-rmx3830` placeholder, not redistributable), or
-  - (b) build the Realme/Unisoc 5.15.178 source drop, or
-  - (c) pivot to the mainline 7.1 `Image` + DTB produced by `kernel-port`.
-  - Trade-off: (a)/(b) can load the stock vendor `.ko` set but lock the port
-    to 5.15; (c) is the long-term target but needs the in-tree drivers and
-    cannot load the 5.15 GKI modules.
-  - Recommendation: keep (a) for the first Nura userspace boot, then move to
-    (c) once `kernel-port` boots. Record the decision here before building.
+- [x] **D1 - kernel route.** Decided as two phases:
+  - **Phase 1 (current):** (a) stock 5.15 GKI `Image` + vendor `.ko` set from
+    the private dumps repo. Fast route to a testable boot.
+  - **Phase 2 (future):** (c) mainline Linux 7.1 `Image` + DTB from
+    `kernel-port`, in-tree drivers, no vendor modules.
+  - (b) building the Realme/Unisoc 5.15 source drop stays an optional fallback.
+  - Trade-off: (a) can load the stock vendor `.ko` set but locks the port to
+    5.15; (c) is the long-term target but needs the in-tree drivers.
+  - Keep the build inputs switchable so Phase 2 is a swap, not a rewrite.
 - [ ] **D2 — slot strategy.** Confirm whether A/B fallback actually
   decrements `tries_remaining` on this LK build (see STATUS "Unknown").
   Until confirmed: slot A = test, slot B = Android fallback, never mark A
@@ -53,6 +56,12 @@ repo is the **Nura userspace / packaging** side. See
 
 - [x] Dump and document boot images, load addresses, module order
   (`docs/DEVICE.md`, `docs/STATUS.md`).
+- [x] Assemble the private dumps repo `CodeVortax/rmx3830-dumps` (images,
+  vendor_boot + vendor_dlkm modules, `/odm/firmware`).
+- [x] Inject `PRIVATE_DUMPS_TOKEN` / `PRIVATE_DUMPS_REPO` into this repo.
+- [x] Add `.github/workflows/build-nura-test.yml` (target selector, pre-release
+  packaging with `TESTER_README.txt`).
+- [ ] Trigger the first test build and record the run URL in `STATUS.md`.
 - [x] Minimal initramfs (`tools/initramfs/init`) with module load, USB NCM,
   telnet and watchdog ping.
 - [x] Slot helper with `status` / `try` / `restore` and BCAB CRC check.

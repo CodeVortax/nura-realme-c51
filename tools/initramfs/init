@@ -1,42 +1,89 @@
 #!/busybox sh
-# Nura test init: load vendor modules, start USB NCM gadget + telnet, log to kmsg ("nura:" prefix)
-/busybox mkdir -p /nb /proc /sys /dev /config
+# Nura test init (Phase 1: stock 5.15 GKI + vendor .ko modules).
+# Loads the vendor modules, starts a USB NCM + ACM gadget, telnet and a serial
+# shell, and logs progress to kmsg with the "nura:" prefix.
+# Optional: append nura.root=/dev/<partition> to the kernel cmdline to switch
+# into a real rootfs instead.
+/busybox mkdir -p /nb /proc /sys /dev /config /tmp
 /busybox --install -s /nb
 export PATH=/nb
+
 mount -t proc proc /proc
 mount -t sysfs sysfs /sys
 mount -t devtmpfs devtmpfs /dev 2>/dev/null || mount -t tmpfs tmpfs /dev
 [ -e /dev/kmsg ] || mknod /dev/kmsg c 1 11
 [ -e /dev/console ] || mknod /dev/console c 5 1
 [ -e /dev/null ] || mknod /dev/null c 1 3
-log(){ echo "nura: $*" > /dev/kmsg; }
-log "init start, modules dir: $(ls /lib/modules 2>/dev/null | wc -l) files"
-for m in $(cat /lib/modules/modules.load.recovery); do
-  insmod /lib/modules/$m 2>/dev/null && log "ok $m" || log "FAIL $m"
-done
+
+log() { echo "nura: $*" > /dev/kmsg 2>/dev/null; echo "nura: $*"; }
+
+log "init start, kernel $(uname -r)"
+
+# 1. Vendor modules, in the vendor's own order.
+MODDIR=/lib/modules
+if [ -f "$MODDIR/modules.load.recovery" ]; then
+    n=0
+    for m in $(cat "$MODDIR/modules.load.recovery"); do
+        if insmod "$MODDIR/$m" 2>/dev/null; then log "ok $m"; else log "FAIL $m"; fi
+        n=$((n+1))
+    done
+    log "modules done ($n entries)"
+else
+    log "no modules.load.recovery (vendor ramdisk not merged?), continuing"
+fi
 mdev -s
-log "modules done"
+
+# 2. Watchdog: keep pinging or the bootloader-enabled WDT resets us.
 for w in /dev/watchdog /dev/watchdog0; do
-  if [ -e $w ]; then log "wdt $w"; ( while :; do echo . > $w; sleep 3; done ) & break; fi
+    if [ -e "$w" ]; then
+        log "wdt $w"
+        ( while :; do echo . > "$w"; sleep 3; done ) &
+        break
+    fi
 done
-mkdir -p /dev/pts; mount -t devpts devpts /dev/pts
+
+mkdir -p /dev/pts
+mount -t devpts devpts /dev/pts
+
+# 3. Optional rootfs hand-off (nura.root=/dev/... on the cmdline).
+ROOT=$(sed -n 's/.*nura.root=\([^ ]*\).*/\1/p' /proc/cmdline)
+if [ -n "$ROOT" ]; then
+    mkdir -p /rootfs
+    if mount -t ext4 "$ROOT" /rootfs 2>/dev/null && [ -x /rootfs/sbin/init ]; then
+        log "switching root to $ROOT"
+        exec switch_root /rootfs /sbin/init
+    fi
+    log "rootfs $ROOT not usable, staying in initramfs"
+fi
+
+# 4. USB gadget: NCM (network) + ACM (serial).
 mount -t configfs none /config
 G=/config/usb_gadget/g1
-mkdir $G
-echo 0x18d1 > $G/idVendor; echo 0xd001 > $G/idProduct
-mkdir $G/strings/0x409
-echo nura > $G/strings/0x409/serialnumber
-echo Nura > $G/strings/0x409/manufacturer
-echo "Nura C51" > $G/strings/0x409/product
-mkdir $G/configs/c.1 $G/functions/ncm.usb0
-ln -s $G/functions/ncm.usb0 $G/configs/c.1/
+mkdir -p "$G"
+echo 0x18d1 > "$G/idVendor"; echo 0xd001 > "$G/idProduct"
+mkdir -p "$G/strings/0x409"
+echo nura > "$G/strings/0x409/serialnumber"
+echo Nura > "$G/strings/0x409/manufacturer"
+echo "Nura C51" > "$G/strings/0x409/product"
+mkdir -p "$G/configs/c.1" "$G/functions/ncm.usb0" "$G/functions/acm.usb0"
+ln -sf "$G/functions/ncm.usb0" "$G/configs/c.1/"
+ln -sf "$G/functions/acm.usb0" "$G/configs/c.1/"
+
 i=0
 while [ -z "$(ls /sys/class/udc 2>/dev/null)" ] && [ $i -lt 60 ]; do sleep 1; i=$((i+1)); done
-UDC=$(ls /sys/class/udc | head -n1)
+UDC=$(ls /sys/class/udc 2>/dev/null | head -n1)
 log "udc=$UDC"
-echo "$UDC" > $G/UDC
-sleep 1
-ifconfig usb0 172.16.42.1 netmask 255.255.255.0 up
+[ -n "$UDC" ] && echo "$UDC" > "$G/UDC"
+sleep 2
+
+if ifconfig usb0 172.16.42.1 netmask 255.255.255.0 up 2>/dev/null; then
+    log "usb0 172.16.42.1 up"
+else
+    log "usb0 setup failed"
+fi
+
 telnetd -b 172.16.42.1 -l /nb/sh &
-log "ready: telnet 172.16.42.1"
+[ -c /dev/ttyGS0 ] && getty 115200 ttyGS0 vt100 &
+log "ready: telnet 172.16.42.1, serial /dev/ttyACM0 (115200)"
+
 while :; do sleep 3600; done

@@ -1,5 +1,8 @@
 # Order taken from vendor_boot modules.load.recovery (verified on stock firmware).
-# For now these are loaded from the stock vendor_boot ramdisk, not from this initramfs.
+#
+# Phase 1: these modules are loaded from the stock vendor_boot ramdisk (merged
+# into the Nura initramfs by the bootloader), not shipped in this initramfs.
+# Phase 2 (mainline 7.1): most of these disappear in favour of in-tree drivers.
 clk-sprd
 ums9230-clk
 spi-sprd-adi

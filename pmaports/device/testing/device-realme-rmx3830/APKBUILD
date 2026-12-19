@@ -1,5 +1,10 @@
 # Maintainer: MR.English2008
 # Experimental skeleton, not built or tested.
+#
+# Phase 1 (current): stock 5.15 GKI kernel + vendor .ko modules. The kernel
+# and modules come from the private dumps repo, so this package does not pull
+# in linux-realme-rmx3830 yet.
+# Phase 2 (future): switch to the mainline 7.1 kernel and add the dependency.
 pkgname=device-realme-rmx3830
 pkgdesc="Realme C51"
 pkgver=0.1
@@ -8,7 +13,7 @@ url="https://github.com/CodeVortax/nura-realme-c51"
 license="MIT"
 arch="aarch64"
 options="!check !archcheck"
-depends="postmarketos-base linux-realme-rmx3830"
+depends="postmarketos-base"
 makedepends="devicepkg-dev"
 source="deviceinfo modules-initfs"
 subpackages="$pkgname-nonfree-firmware:nonfree_firmware"
@@ -22,7 +27,7 @@ package() {
 }
 
 nonfree_firmware() {
-	pkgdesc="Wi-Fi/BT/modem firmware (TODO: dump from /vendor/firmware, not redistributable)"
+	pkgdesc="Wi-Fi/BT/modem firmware (from the private dumps repo, not redistributable)"
 	mkdir "$subpkgdir"
 }
 

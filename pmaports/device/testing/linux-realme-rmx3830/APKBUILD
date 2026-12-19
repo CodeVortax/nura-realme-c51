@@ -1,21 +1,29 @@
-# Experimental skeleton, not built or tested.
-# Open decision: (a) wrap the Image from the user's own stock boot.img (not redistributable,
-# must be supplied locally), or (b) build from Realme/Unisoc kernel source.
+# Placeholder kernel package - intentionally builds nothing.
+#
+# Phase 1 (current): the kernel is the stock 5.15 GKI Image taken from the
+# private dumps repo (CodeVortax/rmx3830-dumps); vendor .ko modules come from
+# its vendor_boot ramdisk. Do not put proprietary blobs in this package.
+#
+# Phase 2 (future): switch to mainline Linux 7.1 artefacts from
+# CodeVortax/kernel-port (Image + ums9230-hulk.dtb + in-tree modules) and fill
+# in build()/package().
 pkgname=linux-realme-rmx3830
-pkgver=5.15.189
+pkgver=7.1.0
 pkgrel=0
-pkgdesc="Realme C51 kernel (placeholder)"
+pkgdesc="Realme C51 kernel (Phase 2 mainline 7.1 placeholder)"
 arch="aarch64"
 _flavor="realme-rmx3830"
-url="https://kernel.org"
+url="https://github.com/CodeVortax/kernel-port"
 license="GPL-2.0-only"
 options="!strip !check !tracedeps pmb:cross-native"
 makedepends="bash"
 source=""
 
 build() { :; }
+
 package() {
-	# TODO: install kernel Image + matching /lib/modules/$pkgver once the kernel source route is chosen
+	# TODO(Phase 2): install kernel Image, ums9230-hulk.dtb and in-tree modules.
 	mkdir -p "$pkgdir"/boot
 }
+
 sha512sums=""

@@ -4,23 +4,41 @@ See [TODO.md](TODO.md) for the checklist and [TIMELINE.md](TIMELINE.md) for
 the phased plan and gates. This page records only what is confirmed or
 unknown right now.
 
+## Kernel strategy (summary)
+
+- **Phase 1 (current):** stock **5.15 GKI** kernel + vendor `.ko` modules and
+  firmware from the private dumps repo `CodeVortax/rmx3830-dumps`. Goal: a
+  working, testable boot fast.
+- **Phase 2 (future):** **mainline Linux 7.1** from
+  [`CodeVortax/kernel-port`](https://github.com/CodeVortax/kernel-port),
+  in-tree drivers, no vendor modules. The packaging stays the same; only the
+  kernel inputs change.
+
 ## Confirmed (read from a real device)
-- Kernel version, board name, A/B + dynamic partitions, eMMC controller path
-- Boot image header versions, load addresses, sizes
+- Kernel version (`5.15.178-android13-8-gabf75819a85e-ab569`), board name,
+  A/B + dynamic partitions, eMMC controller path
+- Boot image header versions, load addresses, sizes, partition sizes
 - Module list and load order (`modules.load.recovery` in `vendor_boot`)
 - Kernel options listed in DEVICE.md
-- Bootloader unlocked (`verifiedbootstate=orange`)
+- Bootloader unlocked (`verifiedbootstate=orange`, `veritymode=disabled`)
+- Slots A and B hold identical stock images
+- Root (`su`, Magisk) is available on the running system
+- Private dumps assembled and pushed to `CodeVortax/rmx3830-dumps`
+  (images, vendor modules, `/vendor_dlkm`, `/odm/firmware`)
 
 ## Built but untested
-- Test `init_boot` (busybox + `tools/initramfs/init`)
+- Test `init_boot` (busybox + `tools/initramfs/init`, USB NCM + ACM + telnet)
 - `vbmeta` copy with verification disabled (flags = 3) — **opt-in only**
   (`PATCH_VBMETA=1`); the default build leaves vbmeta untouched
+- CI workflow `.github/workflows/build-nura-test.yml` (init_boot package +
+  optional pmbootstrap rootfs, published as a pre-release)
 
 ## Unknown / open
 - Whether the bootloader merges the `init_boot` ramdisk with the `vendor_boot` ramdisk the way stock Android does
   (the plan depends on it)
 - Whether the bootloader falls back to the other slot after failed boots
 - How `pmbootstrap` should flash `init_boot` (needs a `deviceinfo` flash method / manual `fastboot flash init_boot`)
+- Whether the rootfs targets built by `pmbootstrap` can be flashed without wiping the shared `userdata`
 - GPU (Mali, proprietary): software rendering expected
 - Modem, camera, audio: out of scope for first boot
 - Display output before the DRM driver loads: no framebuffer console is guaranteed

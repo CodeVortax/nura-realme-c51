@@ -1,6 +1,22 @@
+# Proprietary device blobs - never commit these to the public repo.
+# They live in the private dumps repo: CodeVortax/rmx3830-dumps
 *.img
 *.ko
 *.gz
 *.apk
-work/
+*.elf
+*.mnn
+*.mbn
+*.fw
+*.bin
+*.zip
+firmware/
+vendor_boot*/
+vendor_dlkm/
 dumps/
+
+# Build output
+work/
+out/
+.pmbootstrap/
+*.log
